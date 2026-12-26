@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: habit_tracking
+      POSTGRES_USER: habit_user
+      POSTGRES_PASSWORD: habit_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habit_user -d habit_tracking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://habit_user:habit_password@postgres:5432/habit_tracking
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production}
+      BOT_API_SECRET: ${BOT_API_SECRET:-change-this-bot-secret}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+      NOTIFICATION_REPEAT_MINUTES: ${NOTIFICATION_REPEAT_MINUTES:-60}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  bot:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      BOT_API_SECRET: ${BOT_API_SECRET:-change-this-bot-secret}
+      API_URL: http://backend:8000
+      TIMEZONE: ${TIMEZONE:-Europe/Moscow}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

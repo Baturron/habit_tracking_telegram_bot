@@ -1,0 +1,26 @@
+[tool.poetry]
+name = "habit-tracking-tbot"
+version = "1.0.0"
+description = "Telegram habit tracker with FastAPI backend"
+authors = ["Habit Tracking Team"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.12"
+fastapi = "0.115.12"
+uvicorn = {extras = ["standard"], version = "0.34.2"}
+SQLAlchemy = "2.0.41"
+psycopg = {extras = ["binary"], version = "3.2.9"}
+pydantic = "1.10.22"
+alembic = "1.16.1"
+PyJWT = "2.10.1"
+passlib = {extras = ["bcrypt"], version = "1.7.4"}
+bcrypt = ">=4.0,<4.1"
+APScheduler = "3.11.0"
+httpx = "0.28.1"
+pyTelegramBotAPI = "4.27.0"
+requests = "2.32.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

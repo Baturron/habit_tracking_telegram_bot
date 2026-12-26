@@ -1,0 +1,7 @@
+.git
+.env
+.idea
+__pycache__
+*.py[cod]
+.pytest_cache
+habits.db
